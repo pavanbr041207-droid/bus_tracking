@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GMIT Bus Sender</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+
+  background: url("https://www.gmit.ac.in/images/college1.jpg") no-repeat center center fixed;
+  background-size: cover;
+
+  color: white;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+}
+
+/* Glass container */
+.container {
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  padding: 30px;
+  border-radius: 20px;
+  width: 90%;
+  max-width: 420px;
+  text-align: center;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+}
+
+/* 🔶 Heading (GMIT Bus Tracking) */
+h2 {
+  margin-top: 0;
+  margin-bottom: 20px;
+  font-size: 26px;
+
+  color: rgba(255, 149, 0, 0.95); /* Apple orange */
+  text-shadow: 0 0 12px rgba(255, 149, 0, 0.4);
+}
+
+/* Labels (same for both fields) */
+label {
+  display: block;
+  text-align: left;
+  margin-top: 15px;
+  margin-bottom: 6px;
+  font-size: 14px;
+
+  color: rgba(255, 255, 255, 0.9);
+}
+
+/* Inputs + dropdown glass */
+input, select {
+  width: 100%;
+  padding: 14px;
+  margin-top: 6px;
+  border-radius: 12px;
+
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: white;
+  font-size: 16px;
+  outline: none;
+
+  appearance: none;
+}
+
+/* remove number arrows */
+input[type=number]::-webkit-outer-spin-button,
+input[type=number]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* dropdown fix */
+select {
+  cursor: pointer;
+}
+
+/* 🔶 Button (Start Tracking) */
+button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 18px;
+  border-radius: 12px;
+  border: none;
+
+  background: rgba(255, 149, 0, 0.85); /* Apple orange */
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+
+  box-shadow: 0 0 15px rgba(255, 149, 0, 0.3);
+  transition: 0.3s;
+}
+
+button:hover {
+  transform: scale(1.02);
+  opacity: 0.95;
+}
+
+/* status */
+#status {
+  margin-top: 18px;
+  font-size: 14px;
+  color: #ffffff;
+}
+
+/* mobile */
+@media (max-width: 768px) {
+  .container {
+    width: 92%;
+    padding: 22px;
+  }
+
+  h2 {
+    font-size: 22px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <!-- 🟠 Updated Gen Z + Apple style -->
+  <h2>🫧 GMIT Bus Tracking</h2>
+
+  <label for="busNumber">Enter Bus Number</label>
+  <input id="busNumber" type="number" placeholder="Enter Bus Number"/>
+
+  <label for="route">Select Route</label>
+  <select id="route">
+    <option value="">Choose Route</option>
+    <option value="GMIT → KSRTC Bus Stand">GMIT → KSRTC Bus Stand</option>
+    <option value="GMIT → Bada Cross">GMIT → Bada Cross</option>
+  </select>
+
+  <!-- 🟠 Start Tracking button -->
+  <button onclick="start()">Start Tracking</button>
+
+  <div id="status">Waiting to start...</div>
+</div>
+
+<script>
+const SERVER = "https://pseudoviperous-krysta-dampishly.ngrok-free.dev";
+
+let busNumber = "";
+let selectedRoute = "";
+let watchId = null;
+
+function start() {
+  busNumber = document.getElementById("busNumber").value.trim();
+  selectedRoute = document.getElementById("route").value;
+
+  if (!busNumber) {
+    alert("Enter Bus Number");
+    return;
+  }
+
+  if (!selectedRoute) {
+    alert("Select Route");
+    return;
+  }
+
+  document.getElementById("status").innerText =
+    `📍 Tracking Bus ${busNumber} | ${selectedRoute}`;
+
+  watchId = navigator.geolocation.watchPosition(
+    (pos) => {
+      fetch(`${SERVER}/update-location`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          busId: busNumber,
+          route: selectedRoute,
+          lat: pos.coords.latitude,
+          lon: pos.coords.longitude
+        })
+      });
+
+      document.getElementById("status").innerText =
+        `✅ Live: Bus ${busNumber}`;
+    },
+    () => {
+      document.getElementById("status").innerText =
+        "⚠ GPS error";
+    },
+    { enableHighAccuracy: true }
+  );
+}
+
+window.addEventListener("beforeunload", () => {
+  if (busNumber) {
+    navigator.sendBeacon(
+      `${SERVER}/remove-bus`,
+      JSON.stringify({ busId: busNumber })
+    );
+  }
+});
+</script>
+
+</body>
+</html>

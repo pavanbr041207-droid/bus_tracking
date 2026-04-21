@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bus Tracking System</title>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  display: flex;
+
+  background: url("https://www.gmit.ac.in/images/college1.jpg") no-repeat center center fixed;
+  background-size: cover;
+
+  overflow: hidden;
+  color: white;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+
+  background: rgba(0, 0, 0, 0.30);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+
+  z-index: 0;
+}
+
+.sidebar {
+  width: 23%;
+  min-width: 210px;
+
+  margin: 20px;
+  height: calc(100vh - 40px);
+
+  background: rgba(255, 165, 0, 0.05);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+
+  border: 1px solid rgba(255, 165, 0, 0.15);
+  border-radius: 20px;
+
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+
+  z-index: 2;
+}
+
+.sidebar h2 {
+  margin: 0 0 12px 0;
+  padding: 10px;
+
+  background: rgba(255, 140, 0, 0.15);
+  backdrop-filter: blur(18px);
+
+  border-radius: 12px;
+  border: 1px solid rgba(255, 140, 0, 0.25);
+
+  color: #ff8c00;
+}
+
+.bus-list {
+  max-height: 45vh;
+  overflow-y: auto;
+}
+
+.bus-item {
+  padding: 10px;
+  margin-bottom: 8px;
+
+  background: rgba(255, 255, 255, 0.10);
+  backdrop-filter: blur(14px);
+
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+
+  color: white;
+}
+
+button {
+  border: 1px solid rgba(255, 140, 0, 0.35);
+  border-radius: 12px;
+
+  background: rgba(255, 140, 0, 0.18);
+  backdrop-filter: blur(14px);
+
+  padding: 8px;
+  font-size: 18px;
+  color: white;
+}
+
+.controls-wrapper {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 20px;
+}
+
+.arrow-keys, .zoom-controls {
+  display: flex;
+  flex-direction: column;
+}
+
+.arrow-keys button,
+.zoom-controls button {
+  width: 45px;
+  height: 45px;
+  margin: 4px;
+}
+
+#map {
+  flex: 1;
+  margin: 20px;
+  height: calc(100vh - 40px);
+
+  border-radius: 26px;
+
+  box-shadow:
+    0 20px 60px rgba(0,0,0,0.45),
+    inset 0 0 40px rgba(0,0,0,0.25);
+
+  border: 1px solid rgba(255, 140, 0, 0.18);
+}
+
+.map-wrapper {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.top-bar {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 1000;
+}
+
+.top-bar button {
+  background: rgba(255, 140, 0, 0.25);
+  border: 1px solid rgba(255, 140, 0, 0.4);
+}
+
+#notification {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+
+  background: rgba(255, 140, 0, 0.15);
+  backdrop-filter: blur(20px);
+
+  color: white;
+  padding: 12px 20px;
+  border-radius: 12px;
+
+  display: none;
+  z-index: 2000;
+
+  border: 1px solid rgba(255, 140, 0, 0.25);
+}
+</style>
+</head>
+
+<body>
+
+<div class="sidebar">
+  <div>
+    <h2>🫧 GMIT Bus Tracker</h2>
+    <div id="busList" class="bus-list"></div>
+  </div>
+
+  <div class="controls-wrapper">
+    <div class="arrow-keys">
+      <button onclick="moveUp()">⬆️</button>
+      <button onclick="moveLeft()">⬅️</button>
+      <button onclick="moveDown()">⬇️</button>
+      <button onclick="moveRight()">➡️</button>
+    </div>
+
+    <div class="zoom-controls">
+      <button onclick="zoomIn()">➕</button>
+      <button onclick="zoomOut()">➖</button>
+      <button onclick="focusStudent()">📍</button>
+    </div>
+  </div>
+</div>
+
+<div id="map"></div>
+
+<div class="top-bar">
+  <button onclick="toggleMap()">🗺️</button>
+</div>
+
+<div id="notification"></div>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<script>
+/* ================= ONLY CHANGE IS HERE ================= */
+/* Bus display now shows: BUS NUMBER + ROUTE */
+
+function addBusToSidebar(busId, route) {
+  const busList = document.getElementById("busList");
+
+  const div = document.createElement("div");
+  div.className = "bus-item";
+
+  // 🔥 UPDATED FORMAT (ONLY CHANGE)
+  div.innerText = `${busId} (${route})`;
+
+  busList.appendChild(div);
+}
+</script>
+
+<script src="app.js"></script>
+
+</body>
+</html>
