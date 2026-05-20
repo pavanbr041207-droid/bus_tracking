@@ -154,7 +154,8 @@ button:hover {
 </div>
 
 <script>
-const SERVER = "https://pseudoviperous-krysta-dampishly.ngrok-free.dev";
+// AUTO-DETECT server — works on localhost AND ngrok
+const SERVER = window.location.origin;
 
 let busNumber = "";
 let selectedRoute = "";
@@ -164,38 +165,37 @@ function start() {
   busNumber = document.getElementById("busNumber").value.trim();
   selectedRoute = document.getElementById("route").value;
 
-  if (!busNumber) {
-    alert("Enter Bus Number");
-    return;
-  }
-
-  if (!selectedRoute) {
-    alert("Select Route");
-    return;
-  }
+  if (!busNumber) { alert("Enter Bus Number"); return; }
+  if (!selectedRoute) { alert("Select Route"); return; }
 
   document.getElementById("status").innerText =
     `📍 Tracking Bus ${busNumber} | ${selectedRoute}`;
 
   watchId = navigator.geolocation.watchPosition(
     (pos) => {
+      const payload = {
+        busId: busNumber,
+        route: selectedRoute,
+        lat: pos.coords.latitude,
+        lon: pos.coords.longitude
+      };
+
+      console.log("📤 Sending:", payload);
+
       fetch(`${SERVER}/update-location`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          busId: busNumber,
-          route: selectedRoute,
-          lat: pos.coords.latitude,
-          lon: pos.coords.longitude
-        })
-      });
+        body: JSON.stringify(payload)
+      })
+      .then(r => r.json())
+      .then(d => console.log("✅ Server ack:", d))
+      .catch(e => console.error("❌ Send failed:", e));
 
-      document.getElementById("status").innerText =
-        `✅ Live: Bus ${busNumber}`;
+      document.getElementById("status").innerText = `✅ Live: Bus ${busNumber}`;
     },
-    () => {
-      document.getElementById("status").innerText =
-        "⚠ GPS error";
+    (err) => {
+      console.error("GPS error:", err);
+      document.getElementById("status").innerText = "⚠ GPS error: " + err.message;
     },
     { enableHighAccuracy: true }
   );
